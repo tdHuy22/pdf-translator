@@ -98,10 +98,12 @@ TUF_URL = os.environ.get("VP_TUF_URL", "http://localhost:8080/v1")
 # Trước nữa (26/09/2026) là ling-3.0-flash-fin:free (0,87/100, 37 s) — hết free ngày 03/10/2026. Đã thử cùng ngày:
 # ling-3.0-flash-sante:free 1,41/100, 72 s (2 đoạn lẫn chữ Hán, 3 đoạn còn nửa câu tiếng Anh), trò chuyện 30/30 ~3 s/câu;
 # Space Bunny Alpha (stealth, hạn dùng 05/10/2026) 1,29/100, 113 s, bắt buộc suy nghĩ (xem REASONING_MIN); dots lẫn chữ
-# Hán (投影) và nửa câu tiếng Anh (1,7–2,6/100). Ảnh (OCR, trò chuyện về hình): vẫn dots-3-note-preview (đã đo
-# cho ảnh); model dịch mới đọc được ảnh nhưng chưa đo phần này.
+# Hán (投影) và nửa câu tiếng Anh (1,7–2,6/100).
+# Ảnh (OCR, trò chuyện về hình): particle-1:free (25/12/2026), vì dots-3-note-preview:free bị OpenRouter gỡ. Thử một
+# trang Attention: 4/10 lượt có trả lời, cả 4 chép đúng công thức và tả đúng hình (3–6 s), còn lại 429. Cùng lúc đó
+# gemma-4-31b/26b:free 429 mọi lượt, nemotron-3.5-super-vl:free 503 mọi lượt. Chưa bench OCR.
 FREE_MODEL = "nvidia/nemotron-3.5-super-vl:free"
-FREE_VISION_MODEL = "dots-studio/dots-3-note-preview:free"
+FREE_VISION_MODEL = "particle-ai/particle-1:free"
 
 
 class Config(BaseModel):
@@ -154,7 +156,7 @@ class Config(BaseModel):
     align_api_key: str = ""
     align_model: str = ""
     # Model xem ảnh trang khi trò chuyện (câu hỏi về hình, bảng, công thức): để trống model = không gửi ảnh.
-    # Mặc định giao diện: OpenRouter dots-studio/dots-3-note-preview:free (đo 25/09/2026)
+    # Mặc định giao diện: OpenRouter, model xem ảnh FREE_VISION_MODEL
     # (nex-agi/nex-n2.5-pro:free chọn trước đó bị OpenRouter gỡ cùng ngày).
     see_base_url: str = ""
     see_api_key: str = ""
@@ -525,11 +527,13 @@ OLLAMA_PROVIDER = {"id": "ollama", "name": "Ollama (local)", "base_url": "http:/
                    "model": "qwen3.5:latest", "vision": PADDLE_OCR, "parallel": 4}
 SEED_PROVIDERS = [
     OLLAMA_PROVIDER,
-    # Model dịch: qwen36-35b (Qwen3.6-35B-A3B, expert trên CPU), người dùng chọn 03/11/2026 khi router TUF bỏ preset 4b.
+    # Model dịch: gemma4-26b (expert trên CPU), thay qwen36-35b đã gỡ khỏi router TUF. Thử 25/12/2026 trang 3 bài
+    # Attention: 10/10 đoạn qua LLM, 128 s kể cả lập bảng thuật ngữ. qwen4-gsq (37 GB, máy 15 GB RAM): dịch câu ngắn
+    # được nhưng gặp prompt 2.800 token thì systemd-oomd giết cả router.
     # OCR: xiaomi-ocr (Xiaomi-OCR-0 Q6_K, 4 slot) — bench 02/11/2026 trên 30 trang scan 100 dpi, cả pipeline: giống
     # theo thứ tự 98,42% / 8,2 s/trang, paddleocr-vl 97,78% / 19,7 s/trang (scripts/bench_ocr_pipeline.py --vlm)
     {"id": "tuf", "name": "llama.cpp – server TUF (Tailscale)", "base_url": TUF_URL,
-     "model": "qwen36-35b", "vision": "xiaomi-ocr", "parallel": 1},
+     "model": "gemma4-26b", "vision": "xiaomi-ocr", "parallel": 1},
 ]
 PROVIDERS_FILE = DATA / "providers.json"
 _PROVIDER_ID = re.compile(r"[a-z0-9][a-z0-9_-]{0,39}")

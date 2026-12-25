@@ -6,7 +6,7 @@ nên "gốc + dịch" chỉ có chữ gốc; không lập bảng thuật ngữ (
 Chấm bằng regex (bench/chat_ctx.json: "must"), không dùng LLM chấm: rẻ, lặp lại được, nhưng thô — câu trả lời đúng
 mà diễn đạt khác đáp án thì bị chấm thiếu, nên xem thêm file kết quả.
 
-    .venv/bin/python scripts/bench_chat_ctx.py                                   # dots-3-note-preview:free, cả hai chế độ
+    .venv/bin/python scripts/bench_chat_ctx.py                                   # particle-1:free, cả hai chế độ
     .venv/bin/python scripts/bench_chat_ctx.py --model qwen/qwen3.8-27b:free --modes auto
     .venv/bin/python scripts/bench_chat_ctx.py --only 5,6                         # vài câu (số thứ tự từ 1)
 
@@ -30,7 +30,7 @@ import app as A
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ap = argparse.ArgumentParser()
 ap.add_argument("--base-url", default="https://openrouter.ai/api/v1")
-ap.add_argument("--model", default="dots-studio/dots-3-note-preview:free")   # nex-n2.5-pro:free bị gỡ 25/09/2026
+ap.add_argument("--model", default="particle-ai/particle-1:free")   # đọc được ảnh; dots-3-note-preview:free bị gỡ 25/12/2026
 ap.add_argument("--see-model", default="", help="model xem ảnh (mặc định = --model)")
 ap.add_argument("--modes", default="near,auto")
 ap.add_argument("--only", default="", help="số thứ tự câu hỏi, vd. 1,5,6")

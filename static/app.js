@@ -1,8 +1,9 @@
-// Model xem ảnh mặc định: nex-n2.5-pro:free (chọn 25/09/2026) bị OpenRouter gỡ cùng ngày → dots-3-note-preview:free
-// (đọc ảnh, ngữ cảnh 512k; chép đúng ma trận RoPE 7×7 trong 3,8 s, trả lời tiếng Việt)
-const SEE_MODEL = "dots-studio/dots-3-note-preview:free";
+// Model xem ảnh mặc định, giống FREE_VISION_MODEL trong app.py. OpenRouter đã gỡ nex-n2.5-pro:free (25/09/2026) và
+// dots-3-note-preview:free (thấy 25/12/2026)
+const SEE_MODEL = "particle-ai/particle-1:free";
 // Model OpenRouter đã bị gỡ / hết free: cài đặt cũ còn để chúng thì đổi sang mặc định mới (xem loadSettings)
-const GONE_MODELS = ["nex-agi/nex-n2.5-pro:free", "inclusionai/ling-3.0-flash-fin:free"];
+const GONE_MODELS = ["nex-agi/nex-n2.5-pro:free", "inclusionai/ling-3.0-flash-fin:free",
+  "dots-studio/dots-3-note-preview:free"];
 const PADDLE_OCR = "hf.co/PaddlePaddle/PaddleOCR-VL-1.6-GGUF:latest";  // OCR tốt nhất đã đo (18/09/2026)
 // Nhà cung cấp: nạp từ server (/api/providers — có sẵn + của người dùng, xem app.py). Mỗi mục: base_url, model (dịch,
 // trò chuyện), vision (OCR), gloss (lập bảng thuật ngữ; không có thì như model), parallel (số vùng OCR cùng lúc).
@@ -138,6 +139,17 @@ function loadSettings() {
                                             ["align_preset", "align_model"]]) {
     if (s[sel] === "tuf" && $(model).value === "4b") $(model).value = "qwen36-35b";
   }
+  // v12: router TUF bỏ preset qwen36-35b, OpenRouter gỡ dots-3-note-preview:free (25/12/2026) → đổi sang mặc định mới
+  if (ver < 12) {
+    for (const [sel, model] of [["preset", "model"], ["chat_preset", "chat_model"], ["gloss_preset", "gloss_model"],
+                                ["align_preset", "align_model"]]) {
+      if (s[sel] === "tuf" && $(model).value === "qwen36-35b") $(model).value = "gemma4-26b";
+    }
+    for (const f of ["see_model", "ocr_vlm_model"]) if (GONE_MODELS.includes($(f).value)) $(f).value = SEE_MODEL;
+    for (const f of ["model", "chat_model", "gloss_model", "align_model"]) {
+      if (GONE_MODELS.includes($(f).value) && P("openrouter").model) $(f).value = P("openrouter").model;
+    }
+  }
   // nhà cung cấp đã lưu không còn (đã xoá) → "Tùy chỉnh", giữ nguyên Base URL và model đang có
   document.querySelectorAll("select.provider-sel").forEach(sel => { if (!sel.value) sel.value = "custom"; });
   fillKeys();
@@ -146,7 +158,7 @@ function loadSettings() {
   saveSettings();
 }
 function saveSettings() {
-  const s = { settings_v: 11 };
+  const s = { settings_v: 12 };
   FIELDS.forEach(f => s[f] = $(f).value);
   CHECKS.forEach(f => s[f] = $(f).checked);
   try { localStorage.setItem("llm", JSON.stringify(s)); } catch {}

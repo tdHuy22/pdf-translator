@@ -6,7 +6,7 @@
   .venv/bin/python scripts/batch_translate.py --list-providers               # nhà cung cấp đã lưu trong app
   .venv/bin/python scripts/batch_translate.py bai.pdf --provider tuf -j 2    # dịch bằng server TUF
   .venv/bin/python scripts/batch_translate.py bai.pdf --provider             # chọn nhà cung cấp từ danh sách
-  .venv/bin/python scripts/batch_translate.py bai.pdf --pages 1-5,8 --model dots-studio/dots-3-note-preview:free
+  .venv/bin/python scripts/batch_translate.py bai.pdf --pages 1-5,8 --model nvidia/nemotron-3.5-super-vl:free
   .venv/bin/python scripts/batch_translate.py bai.pdf --set temperature=0 --set skip_refs=false --force
 
 Nhà cung cấp (--provider, theo id hoặc tên) lấy từ app — có sẵn (OpenRouter, OpenAI…) và của bạn (⚙️ Cấu hình → mục 7):

@@ -6,7 +6,7 @@ embedding, softmax… — nằm trong bảng thuật ngữ) không tính.
   .venv/bin/python scripts/bench_english.py --tag rule2 --gloss-from base     # dùng lại bảng thuật ngữ của lượt base
   .venv/bin/python scripts/bench_english.py --rescore                         # chấm lại mọi lượt đã lưu
 
-Chạy trong kho tạm (không đụng data/docs, data/user_terms.json). Mặc định OpenRouter free (dots-3-note-preview).
+Chạy trong kho tạm (không đụng data/docs, data/user_terms.json). Mặc định OpenRouter free (nemotron-3.5-super-vl).
 """
 import argparse
 import atexit
@@ -99,7 +99,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", default="base")
     ap.add_argument("--base-url", default="https://openrouter.ai/api/v1")
-    ap.add_argument("--model", default="dots-studio/dots-3-note-preview:free")
+    ap.add_argument("--model", default="nvidia/nemotron-3.5-super-vl:free")
     ap.add_argument("--rule", default="", help="thêm một luật vào cuối danh sách luật của prompt dịch")
     ap.add_argument("--gloss-from", default="", help="dùng lại bảng thuật ngữ của một lượt đã lưu (so sánh công bằng)")
     ap.add_argument("--rescore", action="store_true")
